@@ -1,0 +1,17 @@
+name: Verificación
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar el backend
+        run: python -m py_compile app.py
+      - name: Validar el manifest de la extensión
+        run: python -c "import json; m=json.load(open('extension/manifest.json')); assert m['manifest_version']==3; print('manifest', m['version'])"

@@ -2,7 +2,7 @@
 
 Extensión de Chrome + backend local de texto a voz para leer en español lo que tenés en pantalla: la selección, la página visible (OCR) o un documento entero (PDF, DOCX, TXT, MD).
 
-Nació de una necesidad concreta: estudiar y corregir textos largos sin depender de servicios en la nube, con la voz latina neutra de **Alonso** y sin subir nada a un tercero.
+Nació de una necesidad concreta: estudiar y corregir textos largos escuchándolos, con la voz latina neutra de **Alonso**, sin pagar un servicio de voz ni gestionar claves.
 
 ---
 
@@ -12,9 +12,9 @@ Nació de una necesidad concreta: estudiar y corregir textos largos sin depender
 |---|---|
 | **Leer selección** | Seleccionás texto en cualquier página → *Leer selección* |
 | **Leer documento** | Elegís un PDF, DOCX, TXT o MD en el panel y lo lee completo, por partes |
-| **OCR de la página visible** | Captura la pestaña y extrae el texto de imágenes o PDFs escaneados |
+| **OCR de la página visible** | Captura la pestaña visible y extrae su texto con Tesseract, en el backend |
 | **Pegar y leer** | Toma el portapapeles y lo lee |
-| **Menú contextual** | Clic derecho sobre texto seleccionado → *Read selection* |
+| **Menú contextual** | Clic derecho sobre texto seleccionado → «Leer selección con Alonso» |
 
 Controles: pausa/reanudar, detener, velocidad de −30% a +80%, seis voces en español.
 
@@ -29,7 +29,7 @@ Controles: pausa/reanudar, detener, velocidad de −30% a +80%, seis voces en es
 | Jorge | México |
 | Álvaro | España |
 
-Las voces las sintetiza `edge-tts`. No hace falta clave de API.
+Las voces las sintetiza `edge-tts`, que usa el servicio de voz en línea de Microsoft. No hace falta clave de API, pero sí conexión a internet.
 
 ## Arquitectura
 
@@ -47,7 +47,7 @@ backend FastAPI (app.py)
    └── POST /tts         sintetiza un fragmento y devuelve el audio
 ```
 
-El audio nunca sale de tu máquina: el backend corre local y la voz se genera ahí.
+**Qué sale de tu computadora y qué no:** la extracción de texto (PDF, DOCX y TXT) y el OCR corren en el backend, en tu máquina o en tu servidor. La síntesis de voz no: `edge-tts` envía cada fragmento de texto al servicio en línea de Microsoft y recibe el audio. No lo uses para leer datos sensibles, como historias clínicas, sin anonimizarlos antes.
 
 ## Instalación
 
@@ -116,7 +116,7 @@ DEPLOY.md              notas de despliegue
 ## Límites conocidos
 
 - El OCR depende del motor del backend; en páginas con mucho diseño puede mezclar columnas.
-- Los PDF escaneados sin capa de texto pasan por OCR y tardan más.
+- Los PDF escaneados sin capa de texto todavía no se leen: el backend avisa que necesitan OCR. Mientras tanto, abrí el PDF en la pestaña y usá el OCR de la página visible.
 - La síntesis se hace por fragmentos: en documentos largos hay una pausa breve entre partes.
 - La extensión está pensada para uso personal y autoinstalación; no está publicada en la Chrome Web Store.
 
@@ -127,3 +127,7 @@ Versión **1.8.0**. Funciona en Chrome y en navegadores basados en Chromium con 
 ## Licencia
 
 MIT — ver [LICENSE](LICENSE).
+
+---
+
+*Investigación de Marcelo, basada en evidencia y a la espera de la revisión de sus pares.*
